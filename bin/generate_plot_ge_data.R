@@ -259,8 +259,8 @@ for (index in 1:nrow(highest_pip_vars_per_cs)) {
     BiocGenerics::as.data.frame() %>% 
     dplyr::rename("GT_DS" = "V1") %>% 
     dplyr::mutate(GT = gsub(pattern = "\\:.*", replacement = "", x = GT_DS)) %>% 
-    dplyr::mutate(REF = gsub(pattern = "\\|.*", replacement = "", x = GT)) %>% 
-    dplyr::mutate(ALT = gsub(pattern = ".*\\|", replacement = "", x = GT)) %>% 
+    dplyr::mutate(REF = gsub(pattern = "[|/].*", replacement = "", x = GT)) %>% 
+    dplyr::mutate(ALT = gsub(pattern = ".*[|/]", replacement = "", x = GT)) %>% 
     dplyr::mutate(DS = as.numeric(REF) + as.numeric(ALT)) %>% 
     dplyr::mutate(genotype_id = BiocGenerics::rownames(.)) %>% 
     dplyr::mutate(genotype_id = gsub(pattern = "\\.", replacement = "-", x = genotype_id))
@@ -376,25 +376,13 @@ for (index in 1:nrow(highest_pip_vars_per_cs)) {
   track_data_study_box <- track_data_study_box %>%
     dplyr::filter(!is.na(snp_id))
 
-  message(" ## Filter nominal summstats")
-  
-  nom_cc_sumstats <- read_and_filter_parquet( 
-    file_list = ss_oi$nominal_cc_path[[1]],
-    variant_to_match = ss_oi$variant,
-    phenotype_id=ss_oi$gene_id
-  )
-  
-  # Keep only 1 rsid per variant per molecular_trait_id
-  nom_cc_sumstats <- nom_cc_sumstats %>% 
-    dplyr::group_by(molecular_trait_id, variant) %>% 
-    dplyr::filter(!is.na(rsid) | all(is.na(rsid))) %>% 
-    dplyr::slice(1) %>% 
-    dplyr::ungroup()
-  
-  nom_cc_sumstats_filt <- nom_cc_sumstats %>% 
-    dplyr::select(molecular_trait_id, pvalue, beta, se, maf) %>% 
-    dplyr::rename(tx_id = molecular_trait_id)
-  
+  # ge nominal sumstats (nominal_cc_path) are not read: they only fill pvalue/beta/se/maf of the
+  # box plot, and ge box plots are always dropped downstream (the ge TPM input is a median-TPM
+  # table, so tpm_exp is NA and generate_datasets_sqlites.py removes every row). Keep the columns
+  # so the box plot parquet schema is unchanged.
+  nom_cc_sumstats_filt <- tibble::tibble(tx_id = character(), pvalue = numeric(),
+                                         beta = numeric(), se = numeric(), maf = numeric())
+
   track_data_study_box_wrap <- track_data_study_box %>% 
     dplyr::left_join(nom_cc_sumstats_filt, by = "tx_id") 
   

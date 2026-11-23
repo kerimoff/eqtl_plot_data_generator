@@ -263,8 +263,8 @@ for (index in 1:nrow(highest_pip_vars_per_cs)) {
     BiocGenerics::as.data.frame() %>% 
     dplyr::rename("GT_DS" = "V1") %>% 
     dplyr::mutate(GT = gsub(pattern = "\\:.*", replacement = "", x = GT_DS)) %>% 
-    dplyr::mutate(REF = gsub(pattern = "\\|.*", replacement = "", x = GT)) %>% 
-    dplyr::mutate(ALT = gsub(pattern = ".*\\|", replacement = "", x = GT)) %>% 
+    dplyr::mutate(REF = gsub(pattern = "[|/].*", replacement = "", x = GT)) %>% 
+    dplyr::mutate(ALT = gsub(pattern = ".*[|/]", replacement = "", x = GT)) %>% 
     dplyr::mutate(DS = as.numeric(REF) + as.numeric(ALT)) %>% 
     dplyr::mutate(genotype_id = BiocGenerics::rownames(.)) %>% 
     dplyr::mutate(genotype_id = gsub(pattern = "\\.", replacement = "-", x = genotype_id))
