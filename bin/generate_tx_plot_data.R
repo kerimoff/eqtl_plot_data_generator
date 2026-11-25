@@ -169,6 +169,9 @@ message(" ## Reading Tx GTF file")
 gtf_ref_tx <- rtracklayer::import(tx_gtf_file_path, 
                                   colnames = c("gene_id", "gene_name", "transcript_id", "tag"),
                                   feature.type = c("exon"))
+# GENCODE repeats PAR genes on chrY as "<id>.<version>_PAR_Y". Lookups strip the version
+# suffix, so these copies would also match and wiggleplotr fails on the chrY exons.
+gtf_ref_tx <- gtf_ref_tx[!grepl("_PAR_Y$", gtf_ref_tx$transcript_id)]
 
 message(" ## Reading GTF file for MANE")
 gtf_ref <- rtracklayer::import(gtf_file_path, 
