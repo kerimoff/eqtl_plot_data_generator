@@ -28,9 +28,9 @@ option_list <- list(
               help="Path to the MAJIQ normalised PSI values matrix", metavar = "type"),
   make_option(c("--tpm_matrix"), type="character", default=NULL,
               help="Path to the MAJIQ raw PSI values matrix", metavar = "type"),
-  make_option(c("--vcf_sample_bad_symbol"), type = "character", default = NULL,
+  make_option(c("--bad_symbol"), type = "character", default = NULL,
               help = "Bad symbol to replace in VCF sample names (default: none)", metavar = "type"),
-  make_option(c("--vcf_sample_replacement_symbol"), type = "character", default = NULL,
+  make_option(c("--replacement_symbol"), type = "character", default = NULL,
               help = "Replacement symbol for bad VCF sample names (default: none)", metavar = "type")
 )
 
@@ -63,8 +63,8 @@ gtf_file_path = opt$g
 scaling_factors_path = opt$div_scaling_factors
 tpm_matrix_path = opt$tpm_matrix
 usage_matrix_path = opt$usage_matrix_norm
-vcf_sample_bad_symbol = opt$vcf_sample_bad_symbol
-vcf_sample_replacement_symbol = opt$vcf_sample_replacement_symbol
+vcf_sample_bad_symbol = opt$bad_symbol
+vcf_sample_replacement_symbol = opt$replacement_symbol
 
 conf.level <- 0.95
 ci.value <- -qnorm( ( 1 - conf.level ) / 2 )
